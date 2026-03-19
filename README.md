@@ -1,18 +1,25 @@
 # StudyLens — AI PDF Reader
 
-An AI-powered PDF reader with Q&A chat, auto-generated quizzes, and smart summaries.
-Built with React + TypeScript + Vite (frontend) and Express + TypeScript (backend).
+<div align="center">
+  <img src="assets/cover.png" alt="StudyLens Layout UI" width="100%" />
+</div>
+
+An intelligent, local-first AI-powered PDF reader with real-time Q&A chat, auto-generated quizzes, and smart summaries.
+Built with React + TypeScript + Vite (frontend) and Express + TypeScript (backend), powered by Google Gemini AI.
+Created by **Abdullah Al Fuwad**, Computer Science and Telecommunication Engineering (Session 2021-2022) at Noakhali Science and Technology University (NSTU).
 
 ---
 
 ## Features
 
 - **PDF Viewer** — open files or paste a URL, pinch-to-zoom on mobile, resizable panel on desktop
-- **Smart Storage** — File System Access API on Chrome/Edge desktop, IndexedDB on all other browsers
-- **Q&A Chat** — ask anything about your PDF, AI answers from the document only
-- **Quiz Generator** — auto-generates MCQs with scoring and explanations
-- **AI Summary** — summarize any topic, chapter, or the whole PDF in 4 styles
-- **Secure API** — Anthropic key lives only on the backend, never in the browser
+- **Persistent Storage** — AI chat history, quiz progress, and summaries are automatically saved to IndexedDB and instantly restore gracefully when switching tabs or refreshing. Flushed upon loading a new PDF to protect privacy. 
+- **Real-Time Streaming** — lightning-fast ChatGPT-like text streaming powered by Server-Sent Events (SSE).
+- **Multiple AI Models** — switch dynamically between Gemini 3.1 Flash Lite, Gemini 3 Flash, Gemma 3 27B, Gemini 2.5 series, and Gemini 2.0 right from the TopBar UI.
+- **Q&A Chat** — ask anything about your PDF, AI answers directly from the document (or use general AI knowledge) formatted natively in Markdown.
+- **Quiz Generator** — auto-generates MCQs with scoring and explanations, guarded by Google Structured Outputs for unbreakable strict JSON accuracy.
+- **AI Summary** — summarize any topic, chapter, or the whole PDF in 4 diverse styles.
+- **Secure API** — Gemini API key lives only on the backend, never exposed in the browser.
 
 ---
 
@@ -22,15 +29,13 @@ Built with React + TypeScript + Vite (frontend) and Express + TypeScript (backen
 studylens/
 ├── frontend/          # React + Vite + TypeScript + Tailwind
 │   ├── src/
-│   │   ├── components/   # UI components
-│   │   ├── hooks/        # usePDF, useStorage, usePinchZoom, useToast
-│   │   ├── lib/          # api.ts (calls backend), storage.ts (IDB helpers)
+│   │   ├── components/   # UI components (TopBar, AIPanel, Tabs)
+│   │   ├── hooks/        # useStorage, usePinchZoom, useToast
+│   │   ├── lib/          # api.ts (calls backend SSE streams), storage.ts
 │   │   └── types/        # Shared TypeScript types
-│   └── vercel.json
 │
 └── backend/           # Express + TypeScript — API key proxy
-    ├── src/index.ts   # POST /api/chat → calls Anthropic
-    └── vercel.json
+    └── src/index.ts   # POST /api/chat → calls Google Gemini API
 ```
 
 ---
@@ -40,13 +45,13 @@ studylens/
 ### 1. Clone and install
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/studylens.git
+git clone https://github.com/abdullah09c/studylens.git
 cd studylens
 
-# Install frontend deps
+# Install frontend dependencies
 cd frontend && npm install
 
-# Install backend deps
+# Install backend dependencies
 cd ../backend && npm install
 ```
 
@@ -56,14 +61,13 @@ cd ../backend && npm install
 # Backend
 cd backend
 cp .env.example .env
-# Edit .env and add your ANTHROPIC_API_KEY
+# Edit .env and add your GEMINI_API_KEY
 ```
 
 ```bash
 # Frontend
 cd frontend
 cp .env.example .env
-# Leave VITE_API_URL empty for local dev (Vite proxy handles it)
 ```
 
 ### 3. Run both servers
@@ -80,36 +84,15 @@ Open **http://localhost:5173**
 
 ---
 
-## Deployment (Vercel)
-
-### Deploy backend first
-
-1. Push the `backend/` folder to a GitHub repo (or monorepo)
-2. Go to [vercel.com](https://vercel.com) → New Project → import your repo
-3. Set **Root Directory** to `backend`
-4. Add environment variable:
-   - `ANTHROPIC_API_KEY` = your key from [console.anthropic.com](https://console.anthropic.com)
-   - `ALLOWED_ORIGINS` = `https://your-frontend.vercel.app` (set after frontend deploy)
-5. Deploy → copy the backend URL (e.g. `https://studylens-api.vercel.app`)
-
-### Deploy frontend
-
-1. Go to Vercel → New Project → same repo
-2. Set **Root Directory** to `frontend`
-3. Add environment variable:
-   - `VITE_API_URL` = your backend URL from above
-4. Deploy → your app is live!
-
----
-
 ## Environment Variables
 
 ### Backend `.env`
 | Variable | Description |
 |---|---|
-| `ANTHROPIC_API_KEY` | Your Anthropic API key — **never share this** |
+| `GEMINI_API_KEY` | Your Google Gemini API key — **never share this** |
+| `GEMINI_MODEL` | Optional override for the primary fallback model (e.g. `gemini-3.1-flash-lite-preview`) |
 | `ALLOWED_ORIGINS` | Comma-separated allowed frontend URLs |
-| `PORT` | Server port (Railway/Render set this automatically) |
+| `PORT` | Server port |
 
 ### Frontend `.env`
 | Variable | Description |
@@ -126,20 +109,19 @@ Open **http://localhost:5173**
 | Build tool | Vite 5 |
 | Styling | Tailwind CSS v3 |
 | PDF rendering | PDF.js 3.11 |
+| Text Parsing | React-Markdown |
 | Backend | Express + TypeScript |
-| AI | Anthropic Claude (via official SDK) |
+| AI | Google Gemini (Structured Outputs & SSE Streams) |
 | Storage | File System Access API + IndexedDB |
-| Deployment | Vercel (both frontend + backend) |
 
 ---
 
 ## Security
 
-- The Anthropic API key **only exists on the backend server**
-- Frontend calls `/api/chat` on your own backend — never Anthropic directly
-- CORS is locked to your frontend origin only
-- Prompts are capped at 50,000 chars to prevent abuse
-- `.env` is in `.gitignore` — the key will never be committed
+- The Gemini API key **only exists on the backend server**
+- Frontend calls `/api/chat` on your own backend — never Google directly
+- CORS can be locked down to your specific frontend origin
+- Prompts use robust chunk context sampling (capped at 12000 chars) specifically targeted at avoiding massive token exhaustion 
 
 ---
 
