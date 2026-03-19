@@ -82,7 +82,7 @@ export function TopBar({
   const [urlOpen,    setUrlOpen]    = useState(false)
   const [url,        setUrl]        = useState('')
   const [menuOpen,   setMenuOpen]   = useState(false)
-  const [model,      setModel]      = useState(() => localStorage.getItem('studylens_model') || 'gemini-2.5-flash')
+  const [model,      setModel]      = useState(() => localStorage.getItem('studylens_model') || 'gemini-3-flash-preview')
   const urlInputRef  = useRef<HTMLInputElement>(null)
   const menuRef      = useRef<HTMLDivElement>(null)
   const isDark = theme === 'dark'
@@ -189,16 +189,19 @@ export function TopBar({
             style={{ background: 'var(--surface2)', border: '1px solid var(--border2)', color: 'var(--ink)' }}
             title="AI Model"
           >
+            <option value="gemini-3-flash-preview">Gemini 3 Flash</option>
+            <option value="gemini-3.1-flash-lite-preview">Gemini 3.1 Flash Lite</option>
+            <option value="gemma-3-27b-it">Gemma 3 27B (Thinking)</option>
             <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+            <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash Lite</option>
             <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
-            <option value="gemini-flash-lite-latest">Gemini Flash Lite</option>
-            <option value="gemini-pro-latest">Gemini 1.5 Pro</option>
+            <option value="gemini-2.0-flash-lite">Gemini 2.0 Flash Lite</option>
           </select>
           <IconBtn onClick={onToggleTheme} title={isDark ? 'Light mode' : 'Dark mode'}>
             {isDark ? <SunIcon /> : <MoonIcon />}
           </IconBtn>
           <IconBtn onClick={onAbout} title="About StudyLens">
-            <span style={{ fontSize: '15px' }}>ℹ</span>
+            <span style={{ fontSize: '15px' }}>ℹ️</span>
           </IconBtn>
         </div>
 
@@ -230,10 +233,13 @@ export function TopBar({
                   className="w-full text-sm font-medium bg-transparent outline-none cursor-pointer"
                   style={{ color: 'var(--ink)' }}
                 >
+                  <option value="gemini-3-flash-preview">Gemini 3 Flash</option>
+                  <option value="gemini-3.1-flash-lite-preview">Gemini 3.1 Flash Lite</option>
+                  <option value="gemma-3-27b-it">Gemma 3 27B</option>
                   <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+                  <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash Lite</option>
                   <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
-                  <option value="gemini-flash-lite-latest">Gemini Flash Lite</option>
-                  <option value="gemini-pro-latest">Gemini 1.5 Pro</option>
+                  <option value="gemini-2.0-flash-lite">Gemini 2.0 Flash Lite</option>
                 </select>
               </div>
 

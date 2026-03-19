@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { callAI } from '@/lib/api'
 import type { QuizQuestion, QuizDifficulty } from '@/types'
+import { idbGet, idbSet } from '@/lib/storage'
 
 interface QuizTabProps {
   extractedText:   string
@@ -52,6 +53,27 @@ export function QuizTab({
   const [answered,   setAnswered]  = useState<Record<number, number>>({})
   const [error,      setError]     = useState('')
   const [contextUsed, setCtxUsed] = useState<ContextBadgeProps | null>(null)
+  const [isReady, setIsReady] = useState(false)
+
+  useEffect(() => {
+    idbGet('ai_state_quiz').then(rec => {
+      if (rec) {
+        if (rec.state) setState(rec.state)
+        if (rec.topic !== undefined) setTopic(rec.topic)
+        if (rec.count !== undefined) setCount(rec.count)
+        if (rec.difficulty) setDiff(rec.difficulty)
+        if (rec.questions) setQuestions(rec.questions)
+        if (rec.answered) setAnswered(rec.answered)
+        if (rec.contextUsed !== undefined) setCtxUsed(rec.contextUsed)
+      }
+      setIsReady(true)
+    })
+  }, [])
+
+  useEffect(() => {
+    if (!isReady) return
+    idbSet('ai_state_quiz', { state, topic, count, difficulty, questions, answered, contextUsed })
+  }, [state, topic, count, difficulty, questions, answered, contextUsed, isReady])
 
   const diffMap: Record<QuizDifficulty, string> = {
     easy:   'basic recall and definitions',
@@ -105,7 +127,7 @@ Return ONLY a valid JSON array, no markdown, no explanation:
 "ans" is the 0-based index of the correct option.`
 
     try {
-      const raw   = await callAI(prompt)
+      const raw   = await callAI(prompt, 'json')
       const match = raw.match(/\[[\s\S]*\]/)
       if (!match) throw new Error('No JSON array found in response')
       const parsed = JSON.parse(match[0]) as QuizQuestion[]

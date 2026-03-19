@@ -15,14 +15,7 @@ export type StorageEngine = 'fsa' | 'idb'
 
 export interface IDBRecord {
   id: string
-  name: string
-  text: string
-  savedAt: number
-  // FSA engine: stores file handle only
-  handle?: FileSystemFileHandle
-  // IDB engine: stores full binary
-  buffer?: ArrayBuffer
-  size?: number
+  [key: string]: any
 }
 
 // ─── AI ──────────────────────────────────────────────────────────────────────
@@ -51,6 +44,7 @@ export interface AIRequestBody {
   prompt: string
   model?: string
   stream?: boolean
+  format?: 'json' | 'text'
 }
 
 export interface AIResponseBody {

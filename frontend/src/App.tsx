@@ -67,6 +67,7 @@ export default function App() {
         const res = await storage.openFileFSA()
         if (!res) return
         toast.showToast('⏳ Loading…')
+        await storage.clearCache()
         const text = await pdf.loadPDF(res.buffer, res.name)
         await storage.persistPDF(res.buffer, res.name, text, res.handle)
       } else {
@@ -77,6 +78,7 @@ export default function App() {
           const file = input.files?.[0]
           if (!file) return
           toast.showToast('⏳ Reading…')
+          await storage.clearCache()
           const { buffer, name } = await storage.openFileIDB(file)
           const text = await pdf.loadPDF(buffer, name)
           await storage.persistPDF(buffer, name, text)
@@ -99,6 +101,7 @@ export default function App() {
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       const buf  = await res.arrayBuffer()
       const name = decodeURIComponent(url.split('/').pop() ?? 'Document').replace(/\.pdf$/i, '')
+      await storage.clearCache()
       const text = await pdf.loadPDF(buf, name)
       await storage.persistPDF(buf, name, text)
       afterLoad()

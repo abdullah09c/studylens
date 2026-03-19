@@ -63,6 +63,9 @@ export function useStorage(): UseStorageReturn {
   const clearCache = useCallback(async () => {
     await idbDelete('fsa')
     await idbDelete('idb')
+    await idbDelete('ai_state_qa')
+    await idbDelete('ai_state_quiz')
+    await idbDelete('ai_state_summary')
   }, [])
 
   const openFileFSA = useCallback(async () => {

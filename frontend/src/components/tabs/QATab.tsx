@@ -1,6 +1,7 @@
-import { useState, useRef, useCallback } from 'react'
+import { useState, useRef, useCallback, useEffect } from 'react'
 import { streamAI } from '@/lib/api'
 import type { ChatMessage } from '@/types'
+import { idbGet, idbSet } from '@/lib/storage'
 
 interface QATabProps {
   extractedText: string
@@ -35,6 +36,22 @@ export function QATab({
   const [input,       setInput]       = useState('')
   const [busy,        setBusy]        = useState(false)
   const [contextMode, setContextMode] = useState<ContextMode>('pdf')
+  const [isReady, setIsReady] = useState(false)
+
+  useEffect(() => {
+    idbGet('ai_state_qa').then(rec => {
+      if (rec) {
+        if (rec.messages?.length > 0) setMessages(rec.messages)
+        if (rec.contextMode) setContextMode(rec.contextMode)
+      }
+      setIsReady(true)
+    })
+  }, [])
+
+  useEffect(() => {
+    if (!isReady) return
+    idbSet('ai_state_qa', { messages, contextMode })
+  }, [messages, contextMode, isReady])
 
   const msgsRef  = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)

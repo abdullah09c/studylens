@@ -1,7 +1,26 @@
 import 'dotenv/config'
 import express, { Request, Response, NextFunction } from 'express'
 import cors from 'cors'
-import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold } from '@google/generative-ai'
+import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold, SchemaType } from '@google/generative-ai'
+
+const quizSchema = {
+  type: SchemaType.ARRAY,
+  description: "A list of multiple choice questions",
+  items: {
+    type: SchemaType.OBJECT,
+    properties: {
+      q: { type: SchemaType.STRING, description: "The question text" },
+      opts: { 
+        type: SchemaType.ARRAY,
+        items: { type: SchemaType.STRING },
+        description: "Exact array of 4 multiple choice options"
+      },
+      ans: { type: SchemaType.INTEGER, description: "0-based index of the correct option" },
+      exp: { type: SchemaType.STRING, description: "Explanation of why the answer is correct" },
+    },
+    required: ["q", "opts", "ans", "exp"]
+  }
+}
 
 // ── Env validation ────────────────────────────────────────────────
 const GEMINI_API_KEY  = process.env.GEMINI_API_KEY
@@ -14,12 +33,15 @@ const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS ?? 'http://localhost:5173')
 // gemini-1.5-pro    = smarter, larger context window
 // Primary model from .env, then fallback chain on quota errors
 // Order: fastest/cheapest first, most capable last
-const PRIMARY_MODEL = process.env.GEMINI_MODEL ?? 'gemini-2.5-flash'
+const PRIMARY_MODEL = process.env.GEMINI_MODEL ?? 'gemini-3-flash-preview'
 const FALLBACK_MODELS = [
+  'gemini-3-flash-preview',
+  'gemini-3.1-flash-lite-preview',
+  'gemma-3-27b-it',
   'gemini-2.5-flash',
+  'gemini-2.5-flash-lite',
   'gemini-2.0-flash',
-  'gemini-flash-lite-latest',
-  'gemini-pro-latest',
+  'gemini-2.0-flash-lite',
 ]
 
 if (!GEMINI_API_KEY) {
@@ -38,11 +60,18 @@ const SAFETY_SETTINGS = [
   { category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT, threshold: HarmBlockThreshold.BLOCK_ONLY_HIGH },
 ]
 
-function getModel(name: string) {
+function getModel(name: string, format?: 'json' | 'text') {
   return genAI.getGenerativeModel({
     model: name,
     safetySettings: SAFETY_SETTINGS,
-    generationConfig: { maxOutputTokens: 2048, temperature: 0.4 },
+    generationConfig: { 
+      maxOutputTokens: 8192, 
+      temperature: 0.4,
+      ...(format === 'json' ? { 
+        responseMimeType: 'application/json',
+        responseSchema: quizSchema
+      } : {})
+    },
   })
 }
 
@@ -65,13 +94,14 @@ interface ChatRequestBody {
   prompt: string
   model?: string
   stream?: boolean
+  format?: 'json' | 'text'
 }
 
 // ── POST /api/chat ────────────────────────────────────────────────
 // Frontend sends a prompt → we call Gemini → return the text result.
 // GEMINI_API_KEY never leaves this server.
 app.post('/api/chat', async (req: Request, res: Response) => {
-  const { prompt, model, stream } = req.body as ChatRequestBody
+  const { prompt, model, stream, format } = req.body as ChatRequestBody
 
   if (!prompt || typeof prompt !== 'string' || prompt.trim().length === 0) {
     return res.status(400).json({ error: 'prompt is required' })
@@ -95,7 +125,7 @@ app.post('/api/chat', async (req: Request, res: Response) => {
       console.log(`🤖 Trying model: ${modelName}`)
       
       if (stream) {
-        const result = await getModel(modelName).generateContentStream(prompt)
+        const result = await getModel(modelName, format).generateContentStream(prompt)
         res.setHeader('Content-Type', 'text/event-stream')
         res.setHeader('Cache-Control', 'no-cache')
         res.setHeader('Connection', 'keep-alive')
@@ -116,7 +146,7 @@ app.post('/api/chat', async (req: Request, res: Response) => {
           return
         }
       } else {
-        const result = await getModel(modelName).generateContent(prompt)
+        const result = await getModel(modelName, format).generateContent(prompt)
         const text   = result.response.text()
 
         if (!text) {

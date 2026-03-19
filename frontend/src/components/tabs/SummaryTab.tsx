@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { streamAI } from '@/lib/api'
 import type { SummaryStyle } from '@/types'
+import { idbGet, idbSet } from '@/lib/storage'
 
 interface SummaryTabProps {
   extractedText:   string
@@ -27,6 +28,25 @@ export function SummaryTab({
   const [error,   setError]   = useState('')
   const [ctxSource, setCtxSource] = useState<ContextSource | null>(null)
   const [ctxDesc,   setCtxDesc]   = useState('')
+  const [isReady, setIsReady] = useState(false)
+
+  useEffect(() => {
+    idbGet('ai_state_summary').then(rec => {
+      if (rec) {
+        if (rec.topic !== undefined) setTopic(rec.topic)
+        if (rec.style !== undefined) setStyle(rec.style)
+        if (rec.result !== undefined) setResult(rec.result)
+        if (rec.ctxSource !== undefined) setCtxSource(rec.ctxSource)
+        if (rec.ctxDesc !== undefined) setCtxDesc(rec.ctxDesc)
+      }
+      setIsReady(true)
+    })
+  }, [])
+
+  useEffect(() => {
+    if (!isReady) return
+    idbSet('ai_state_summary', { topic, style, result, ctxSource, ctxDesc })
+  }, [topic, style, result, ctxSource, ctxDesc, isReady])
 
   const styleMap: Record<SummaryStyle, string> = {
     concise:  'Write a concise bullet-point summary. Max 10 bullets. Be brief.',

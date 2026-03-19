@@ -19,9 +19,9 @@ function getBaseURL(): string {
 
 const BASE = getBaseURL()
 
-export async function streamAI(prompt: string, onUpdate: (text: string) => void): Promise<string> {
+export async function streamAI(prompt: string, onUpdate: (text: string) => void, format?: 'json' | 'text'): Promise<string> {
   const model = localStorage.getItem('studylens_model') || undefined
-  const body: AIRequestBody = { prompt, model, stream: true }
+  const body: AIRequestBody = { prompt, model, stream: true, format }
 
   const res = await fetch(`${BASE}/api/chat`, {
     method: 'POST',
@@ -67,9 +67,9 @@ export async function streamAI(prompt: string, onUpdate: (text: string) => void)
   return fullText
 }
 
-export async function callAI(prompt: string): Promise<string> {
+export async function callAI(prompt: string, format?: 'json' | 'text'): Promise<string> {
   const model = localStorage.getItem('studylens_model') || undefined
-  const body: AIRequestBody = { prompt, model }
+  const body: AIRequestBody = { prompt, model, format }
 
   const res = await fetch(`${BASE}/api/chat`, {
     method:  'POST',
