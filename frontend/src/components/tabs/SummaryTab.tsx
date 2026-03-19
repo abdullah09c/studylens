@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { streamAI } from '@/lib/api'
 import type { SummaryStyle } from '@/types'
 import { idbGet, idbSet } from '@/lib/storage'
+import ReactMarkdown from 'react-markdown'
 
 interface SummaryTabProps {
   extractedText:   string
@@ -209,8 +210,8 @@ Provide the summary now:`
               </span>
             </div>
           )}
-          <div className="bg-bg border border-border rounded-[9px] p-3.5 text-sm leading-[1.75] text-ink whitespace-pre-wrap animate-msgIn">
-            {result}
+          <div className="bg-bg border border-border rounded-[9px] p-3.5 text-sm leading-[1.75] text-ink markdown-body animate-msgIn">
+            <ReactMarkdown>{result}</ReactMarkdown>
           </div>
         </div>
       )}

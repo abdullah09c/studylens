@@ -33,7 +33,7 @@ const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS ?? 'http://localhost:5173')
 // gemini-1.5-pro    = smarter, larger context window
 // Primary model from .env, then fallback chain on quota errors
 // Order: fastest/cheapest first, most capable last
-const PRIMARY_MODEL = process.env.GEMINI_MODEL ?? 'gemini-3-flash-preview'
+const PRIMARY_MODEL = process.env.GEMINI_MODEL ?? 'gemini-3.1-flash-lite-preview'
 const FALLBACK_MODELS = [
   'gemini-3-flash-preview',
   'gemini-3.1-flash-lite-preview',

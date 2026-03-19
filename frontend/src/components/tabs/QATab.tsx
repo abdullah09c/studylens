@@ -2,6 +2,7 @@ import { useState, useRef, useCallback, useEffect } from 'react'
 import { streamAI } from '@/lib/api'
 import type { ChatMessage } from '@/types'
 import { idbGet, idbSet } from '@/lib/storage'
+import ReactMarkdown from 'react-markdown'
 
 interface QATabProps {
   extractedText: string
@@ -12,11 +13,7 @@ interface QATabProps {
 
 function uid() { return Math.random().toString(36).slice(2) }
 
-function formatText(text: string): string {
-  return text
-    .replace(/\*\*(.*?)\*\*/g, '<strong class="text-accent font-semibold">$1</strong>')
-    .replace(/\*(.*?)\*/g, '<em class="text-muted">$1</em>')
-}
+
 
 // ── Context mode ──────────────────────────────────────────────────
 // "pdf"  → use extracted PDF text as context (grounded answers)
@@ -63,20 +60,23 @@ export function QATab({
   }
 
   const buildPrompt = (question: string, mode: ContextMode): string => {
+    const systemPersona = `You are the AI assistant inside "StudyLens", an intelligent PDF study application.
+StudyLens was created by Abdullah Al Fuwad, who studies Computer Science and Telecommunication Engineering (session 2021-2022) at Noakhali Science and Technology University (NSTU).
+Your purpose is to help users study faster by answering questions, summarizing text, and generating quizzes.`
+
     if (mode === 'ai') {
-      // No PDF context — AI answers from its training data
-      return `You are a knowledgeable study assistant. Answer the following question clearly and helpfully.
+      return `${systemPersona}
+You are a knowledgeable study assistant. Answer the following question clearly and helpfully.
 
 Question: ${question}
 
 Answer:`
     }
 
-    // PDF mode — ground the answer in the document
-    // Use full extractedText (up to 12k chars) for best coverage
     const context = extractedText.slice(0, 12000)
 
-    return `You are a study assistant. Answer ONLY from the PDF content below.
+    return `${systemPersona}
+Answer ONLY from the PDF content below, unless the user asks specifically about you, your creator, or the StudyLens application itself.
 Be clear and concise. If the answer isn't in the PDF, say so.
 
 PDF "${pdfName}" (currently on page ${currentPage}):
@@ -226,7 +226,7 @@ Answer:`
               border rounded-[10px] px-3.5 py-2.5 text-sm leading-[1.65] text-ink max-w-full
               ${msg.role === 'user'
                 ? 'bg-[rgba(232,160,48,0.12)] border-accent-dim rounded-br-sm'
-                : 'bg-surface2 border-border rounded-bl-sm'}
+                : 'bg-surface2 border-border rounded-bl-sm markdown-body'}
             `}>
               {msg.text === '__typing__' ? (
                 <span>
@@ -234,8 +234,10 @@ Answer:`
                   <span className="typing-dot" />
                   <span className="typing-dot" />
                 </span>
+              ) : msg.role === 'user' ? (
+                <span className="whitespace-pre-wrap">{msg.text}</span>
               ) : (
-                <span dangerouslySetInnerHTML={{ __html: formatText(msg.text) }} />
+                <ReactMarkdown>{msg.text}</ReactMarkdown>
               )}
             </div>
           </div>

@@ -36,7 +36,7 @@ export function AboutModal({ onClose }: AboutModalProps) {
             <div className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0"
               style={{ background: 'var(--accent)', boxShadow: '0 4px 16px var(--accent-glow)' }}
             >
-              📖
+              <img src="/favicon.svg" alt="StudyLens Icon" className="w-12 h-12" />
             </div>
             <div>
               <h2 className="font-serif text-2xl font-semibold text-ink leading-tight">
@@ -74,9 +74,9 @@ export function AboutModal({ onClose }: AboutModalProps) {
                 👨‍💻
               </div>
               <div>
-                <p className="font-semibold text-sm text-ink">Abdullah</p>
+                <p className="font-semibold text-sm text-ink">Abdullah Al Fuwad</p>
                 <p className="text-xs" style={{ color: 'var(--muted)' }}>
-                  Shahjalal University of Science & Technology (SUST)
+                  Noakhali Science and Technology University (NSTU)
                 </p>
               </div>
             </div>
@@ -107,8 +107,8 @@ export function AboutModal({ onClose }: AboutModalProps) {
         <div style={{ height: '1px', background: 'var(--border)' }} />
 
         {/* Tech stack footer */}
-        <div className="px-7 py-4 flex flex-wrap gap-1.5">
-          {['React', 'TypeScript', 'Vite', 'Tailwind', 'PDF.js', 'Claude AI'].map(tech => (
+        {/* <div className="px-7 py-4 flex flex-wrap gap-1.5">
+          {['React', 'TypeScript', 'Vite', 'Tailwind', 'PDF.js', 'Gemini AI'].map(tech => (
             <span
               key={tech}
               className="px-2.5 py-1 rounded-lg text-[11px] font-medium"
@@ -117,7 +117,7 @@ export function AboutModal({ onClose }: AboutModalProps) {
               {tech}
             </span>
           ))}
-        </div>
+        </div> */}
 
       </div>
     </div>

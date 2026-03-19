@@ -82,7 +82,7 @@ export function TopBar({
   const [urlOpen,    setUrlOpen]    = useState(false)
   const [url,        setUrl]        = useState('')
   const [menuOpen,   setMenuOpen]   = useState(false)
-  const [model,      setModel]      = useState(() => localStorage.getItem('studylens_model') || 'gemini-3-flash-preview')
+  const [model,      setModel]      = useState(() => localStorage.getItem('studylens_model') || 'gemini-3.1-flash-lite-preview')
   const urlInputRef  = useRef<HTMLInputElement>(null)
   const menuRef      = useRef<HTMLDivElement>(null)
   const isDark = theme === 'dark'
@@ -126,8 +126,11 @@ export function TopBar({
         style={{ background: 'var(--surface)', borderBottom: '1px solid var(--border)' }}
       >
         {/* Logo */}
-        <div className="font-serif text-xl font-semibold tracking-tight shrink-0" style={{ color: 'var(--accent)' }}>
-          Study<span className="font-normal italic" style={{ color: 'var(--ink)' }}>Lens</span>
+        <div className="flex items-center gap-2.5 shrink-0">
+          <img src="/favicon.svg" alt="StudyLens Icon" className="w-10 h-10" />
+          <div className="font-serif text-xl font-semibold tracking-tight" style={{ color: 'var(--accent)' }}>
+            Study<span className="font-normal italic" style={{ color: 'var(--ink)' }}>Lens</span>
+          </div>
         </div>
 
         <div className="w-px h-5 shrink-0" style={{ background: 'var(--border)' }} />
