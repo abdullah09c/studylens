@@ -25,7 +25,7 @@ const quizSchema = {
 // ── Env validation ────────────────────────────────────────────────
 const GEMINI_API_KEY  = process.env.GEMINI_API_KEY
 const PORT            = parseInt(process.env.PORT ?? '3001', 10)
-const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS ?? 'http://localhost:5173')
+const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS ?? 'http://localhost:5173,https://studylens09c.vercel.app')
   .split(',').map(o => o.trim())
 const BACKEND_ACCESS_KEY = process.env.BACKEND_ACCESS_KEY
 
@@ -94,9 +94,11 @@ app.use(cors({
     cb(new Error(`CORS: origin "${origin}" is not allowed`))
   },
   methods: ['POST', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'x-backend-key'],
 }))
 
 app.use('/api', (req: Request, res: Response, next: NextFunction) => {
+  if (req.method === 'OPTIONS') return next()
   const clientKey = req.get('x-backend-key')
   if (!clientKey || clientKey !== BACKEND_ACCESS_KEY) {
     return res.status(401).json({ error: 'Unauthorized' })
