@@ -27,6 +27,7 @@ const GEMINI_API_KEY  = process.env.GEMINI_API_KEY
 const PORT            = parseInt(process.env.PORT ?? '3001', 10)
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS ?? 'http://localhost:5173')
   .split(',').map(o => o.trim())
+const BACKEND_ACCESS_KEY = process.env.BACKEND_ACCESS_KEY
 
 // Which Gemini model to use — can override via .env
 // gemini-2.0-flash  = fastest, free tier, great for study tasks
@@ -47,6 +48,12 @@ const FALLBACK_MODELS = [
 if (!GEMINI_API_KEY) {
   console.error('❌  GEMINI_API_KEY is not set in .env')
   console.error('    Get your free key at: https://aistudio.google.com/app/apikey')
+  process.exit(1)
+}
+
+if (!BACKEND_ACCESS_KEY) {
+  console.error('❌  BACKEND_ACCESS_KEY is not set in .env')
+  console.error('    Set a long random secret for backend request authentication')
   process.exit(1)
 }
 
@@ -82,12 +89,20 @@ app.use(express.json({ limit: '2mb' }))
 
 app.use(cors({
   origin: (origin, cb) => {
-    if (!origin) return cb(null, true)                    // server-to-server / Postman
+    if (!origin) return cb(new Error('CORS: origin header is required'))
     if (ALLOWED_ORIGINS.includes(origin)) return cb(null, true)
     cb(new Error(`CORS: origin "${origin}" is not allowed`))
   },
   methods: ['POST', 'OPTIONS'],
 }))
+
+app.use('/api', (req: Request, res: Response, next: NextFunction) => {
+  const clientKey = req.get('x-backend-key')
+  if (!clientKey || clientKey !== BACKEND_ACCESS_KEY) {
+    return res.status(401).json({ error: 'Unauthorized' })
+  }
+  next()
+})
 
 // ── Types ─────────────────────────────────────────────────────────
 interface ChatRequestBody {
@@ -215,5 +230,6 @@ app.listen(PORT, () => {
   console.log(`🤖  Primary model: ${PRIMARY_MODEL}`)
   console.log(`🔄  Fallback chain: ${FALLBACK_MODELS.join(' → ')}`)
   console.log(`🔒  API key: ${GEMINI_API_KEY.slice(0, 8)}…`)
+  console.log('🛡️  Backend access key: set')
   console.log(`🌐  Allowed origins: ${ALLOWED_ORIGINS.join(', ')}`)
 })

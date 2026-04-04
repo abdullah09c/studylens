@@ -3,9 +3,9 @@ import ReactDOM from 'react-dom/client'
 
 // ── PDF.js worker setup ───────────────────────────────────────────
 // Must run BEFORE any component that uses PDF.js renders.
-// pdfjs-dist 3.11 ships as CommonJS — import from build/pdf.js directly.
+// Import from the typed package entry so TypeScript can resolve declarations.
 // Worker is loaded from CDN at runtime (matches package version 3.11.174).
-import * as pdfjs from 'pdfjs-dist/build/pdf'
+import * as pdfjs from 'pdfjs-dist'
 pdfjs.GlobalWorkerOptions.workerSrc =
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'
 

@@ -92,12 +92,14 @@ Open **http://localhost:5173**
 | `GEMINI_API_KEY` | Your Google Gemini API key — **never share this** |
 | `GEMINI_MODEL` | Optional override for the primary fallback model (e.g. `gemini-3.1-flash-lite-preview`) |
 | `ALLOWED_ORIGINS` | Comma-separated allowed frontend URLs |
+| `BACKEND_ACCESS_KEY` | Shared secret required on every `/api/*` request |
 | `PORT` | Server port |
 
 ### Frontend `.env`
 | Variable | Description |
 |---|---|
 | `VITE_API_URL` | URL of deployed backend (empty = use Vite proxy in dev) |
+| `VITE_BACKEND_ACCESS_KEY` | Must match backend `BACKEND_ACCESS_KEY` |
 
 ---
 

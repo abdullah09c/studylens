@@ -1,6 +1,6 @@
 import { useRef, useState, useCallback, useEffect } from 'react'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
-import * as pdfjsLib from 'pdfjs-dist/build/pdf'
+import * as pdfjsLib from 'pdfjs-dist'
 
 export interface UsePDFReturn {
   pdfDoc:        PDFDocumentProxy | null
@@ -45,7 +45,6 @@ export function usePDF(): UsePDFReturn {
   const extractedTextRef = useRef('')
   const pendingRenderRef = useRef<number[]>([])
   const isRenderingRef   = useRef(false)
-  const renderQueueRef   = useRef<number[]>([])
 
   // ── Create a placeholder div (correct size, no canvas yet) ────────
   // This lets ALL pages exist in the DOM immediately → scrollbar works for any size PDF
@@ -132,7 +131,7 @@ export function usePDF(): UsePDFReturn {
     const textContent = await page.getTextContent()
 
     // Use PDF.js built-in renderTextLayer for accurate positioning
-    const pdfjsLib = await import('pdfjs-dist/build/pdf')
+    const pdfjsLib = await import('pdfjs-dist')
     if ((pdfjsLib as unknown as Record<string,unknown>).renderTextLayer) {
       const renderTask = (pdfjsLib as unknown as {
         renderTextLayer: (params: {

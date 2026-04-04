@@ -17,7 +17,25 @@ function getBaseURL(): string {
   }
 }
 
+function getBackendAccessKey(): string {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const env = (import.meta as any).env as Record<string, string> | undefined
+    return env?.VITE_BACKEND_ACCESS_KEY ?? ''
+  } catch {
+    return ''
+  }
+}
+
 const BASE = getBaseURL()
+const BACKEND_ACCESS_KEY = getBackendAccessKey()
+
+function getAPIHeaders(): HeadersInit {
+  return {
+    'Content-Type': 'application/json',
+    'x-backend-key': BACKEND_ACCESS_KEY,
+  }
+}
 
 export async function streamAI(prompt: string, onUpdate: (text: string) => void, format?: 'json' | 'text'): Promise<string> {
   const model = localStorage.getItem('studylens_model') || undefined
@@ -25,7 +43,7 @@ export async function streamAI(prompt: string, onUpdate: (text: string) => void,
 
   const res = await fetch(`${BASE}/api/chat`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: getAPIHeaders(),
     body: JSON.stringify(body),
   })
 
@@ -73,7 +91,7 @@ export async function callAI(prompt: string, format?: 'json' | 'text'): Promise<
 
   const res = await fetch(`${BASE}/api/chat`, {
     method:  'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: getAPIHeaders(),
     body:    JSON.stringify(body),
   })
 
