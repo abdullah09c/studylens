@@ -89,7 +89,7 @@ app.use(express.json({ limit: '2mb' }))
 
 app.use(cors({
   origin: (origin, cb) => {
-    if (!origin) return cb(new Error('CORS: origin header is required'))
+    if (!origin) return cb(new Error('Access denied: Origin header is missing from the request.'))
     if (ALLOWED_ORIGINS.includes(origin)) return cb(null, true)
     cb(new Error(`CORS: origin "${origin}" is not allowed`))
   },
