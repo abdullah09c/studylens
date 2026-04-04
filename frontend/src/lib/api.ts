@@ -11,7 +11,7 @@ function getBaseURL(): string {
   try {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const env = (import.meta as any).env as Record<string, string> | undefined
-    return env?.VITE_API_URL ?? ''
+    return (env?.VITE_API_URL ?? '').trim().replace(/\/+$/, '')
   } catch {
     return ''
   }
@@ -29,6 +29,7 @@ function getBackendAccessKey(): string {
 
 const BASE = getBaseURL()
 const BACKEND_ACCESS_KEY = getBackendAccessKey()
+const CHAT_ENDPOINT = `${BASE}/api/chat`
 
 function getAPIHeaders(): HeadersInit {
   return {
@@ -41,7 +42,7 @@ export async function streamAI(prompt: string, onUpdate: (text: string) => void,
   const model = localStorage.getItem('studylens_model') || undefined
   const body: AIRequestBody = { prompt, model, stream: true, format }
 
-  const res = await fetch(`${BASE}/api/chat`, {
+  const res = await fetch(CHAT_ENDPOINT, {
     method: 'POST',
     headers: getAPIHeaders(),
     body: JSON.stringify(body),
@@ -89,7 +90,7 @@ export async function callAI(prompt: string, format?: 'json' | 'text'): Promise<
   const model = localStorage.getItem('studylens_model') || undefined
   const body: AIRequestBody = { prompt, model, format }
 
-  const res = await fetch(`${BASE}/api/chat`, {
+  const res = await fetch(CHAT_ENDPOINT, {
     method:  'POST',
     headers: getAPIHeaders(),
     body:    JSON.stringify(body),
